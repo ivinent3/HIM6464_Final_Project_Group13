@@ -1,0 +1,409 @@
+805  /*************************************************************************/
+806  /* HIM 6464C Final Project                                               */
+807  /* Evidence-Based Quality Improvement Analytics Project                  */
+808  /*************************************************************************/
+809
+810  /* Name(s): */
+811  /* Group #: */
+812  /* GitHub URL: */
+813  /* Research Question: */
+814
+815  /*************************************************************************/
+816  /* LIBNAME STATEMENT                                                     */
+817  /*************************************************************************/
+818
+819  libname final "\\net.ucf.edu\Users\KnightsDrive\pa418408\HIM6464C\Final_Project";
+NOTE: Libref FINAL was successfully assigned as follows:
+      Engine:        V9
+      Physical Name: \\net.ucf.edu\Users\KnightsDrive\pa418408\HIM6464C\Final_Project
+820
+821  /*************************************************************************/
+822  /* ODS HTML SETUP                                                       */
+823  /*************************************************************************/
+824  ods graphics on;
+825
+826  ods html path="\\net.ucf.edu\Users\KnightsDrive\pa418408\HIM6464C\Final_Project"
+827      file="Final_Project.html"
+828      style=htmlblue;
+NOTE: Writing HTML Body file: Final_Project.html
+829
+830  title;
+831  footnote;
+832
+833  /*************************************************************************/
+834  /* PART 1: RESEARCH QUESTION                                         */
+835  /*************************************************************************/
+836
+837  ods text = "
+838  ^{style [fontweight=bold fontsize=14pt] Research Question}
+839
+840  What factors are associated with missed breast cancer screening opportunities, and do differences occur amongst rural and urban
+840! patients who differ between age, ethnicity, or reminder notification status?
+841
+842  Hypothesis:
+843  Missed breast cancer screening rates are higher among rural and older patients.
+844  ";
+845
+846  /*************************************************************************/
+847  /* PART 2: ANALYSIS                                                      */
+848  /*************************************************************************/
+849  /* Create HTML report */
+850  ods graphics on;
+851
+852  ods html path="\\net.ucf.edu\Users\KnightsDrive\pa418408\HIM6464C\Final_Project"
+853      file="Final_Project.html"
+854      style=htmlblue;
+NOTE: Writing HTML Body file: Final_Project.html
+855
+856
+857
+858  ods text = "
+859  The dataset was reviewed to assess data completeness, variable consistency, and overall data quality prior to analysis. Variables
+859! included patient residence (rural or urban), age group, race/ethnicity, reminder notification status, and missed screening opportunity
+859!  status.
+860
+861  Data preparation involved verifying variable values, applying descriptive labels, and assigning user-defined formats to improve
+861! interpretation of results. Categories for age, race/ethnicity, residence, and reminder status were reviewed and standardized. No
+861! duplicate records were identified. Missing values were evaluated and excluded from analyses when necessary.
+862  ";
+863
+864
+865
+866
+867  proc format;
+868
+869      /* Age Categories */
+870      value agefmt
+871          low - 39 = 'Under 40'
+872          40 - 49  = '40-49'
+873          50 - 64  = '50-64'
+874          65 - high = '65+';
+NOTE: Format AGEFMT is already on the library WORK.FORMATS.
+NOTE: Format AGEFMT has been output.
+875
+876      /* Race/Ethnicity */
+877      value $racefmt
+878          'White'    = 'White'
+879          'Black'    = 'Black'
+880          'Hispanic' = 'Hispanic'
+881          'Asian'    = 'Asian'
+882          other      = 'Other';
+NOTE: Format $RACEFMT is already on the library WORK.FORMATS.
+NOTE: Format $RACEFMT has been output.
+883
+884      /* Rural/Urban */
+885      value $ruralfmt
+886          'Rural' = 'Rural'
+887          'Urban' = 'Urban';
+NOTE: Format $RURALFMT is already on the library WORK.FORMATS.
+NOTE: Format $RURALFMT has been output.
+888
+889      /* Reminder Sent */
+890      value $remfmt
+891          'Yes' = 'Yes'
+892          'No'  = 'No';
+NOTE: Format $REMFMT is already on the library WORK.FORMATS.
+NOTE: Format $REMFMT has been output.
+893
+894  run;
+
+NOTE: PROCEDURE FORMAT used (Total process time):
+      real time           0.02 seconds
+      cpu time            0.01 seconds
+
+
+895
+896
+897
+898
+899  /*************************************************************************/
+900  /* TABLE 1: DESCRIPTIVE ANALYSIS                                        */
+901  /*************************************************************************/
+902
+903  title1 "Table 1. Study Population Characteristics";
+904
+905  proc freq data=final.final;
+906      tables Race_Ethnicity
+907             Rural_Urban
+908             Reminder_Sent
+909             Missed_Screening_Opportunity / missing;
+910  run;
+
+NOTE: There were 500 observations read from the data set FINAL.FINAL.
+NOTE: PROCEDURE FREQ used (Total process time):
+      real time           0.04 seconds
+      cpu time            0.01 seconds
+
+
+911
+912
+913  /*************************************************************************/
+914  /* GRAPH 1                                                              */
+915  /*************************************************************************/
+916
+917  title1 "Figure 1. Missed Screening Opportunities by Geographic Location";
+918
+919  proc sgplot data=final.final;
+920     vbar Rural_Urban / group=Missed_Screening_Opportunity groupdisplay=cluster;
+921  run;
+
+NOTE: PROCEDURE SGPLOT used (Total process time):
+      real time           0.20 seconds
+      cpu time            0.09 seconds
+
+NOTE: There were 500 observations read from the data set FINAL.FINAL.
+
+922
+923
+924  /*************************************************************************/
+925  /* GRAPH 2                                                              */
+926  /*************************************************************************/
+927
+928
+929  title1 "Figure 2. Missed Screening Opportunities by Reminder Notification Status";
+930
+931  proc freq data=final.final noprint;
+932     tables Reminder_Sent*Missed_Screening_Opportunity / out=freqdata2;
+933  run;
+
+NOTE: There were 500 observations read from the data set FINAL.FINAL.
+NOTE: The data set WORK.FREQDATA2 has 4 observations and 4 variables.
+NOTE: PROCEDURE FREQ used (Total process time):
+      real time           0.03 seconds
+      cpu time            0.01 seconds
+
+
+934
+935  proc sgplot data=freqdata2;
+936     vbar Reminder_Sent /
+937        response=COUNT
+938        stat=sum
+939        group=Missed_Screening_Opportunity
+940        groupdisplay=cluster;
+941
+942     xaxis label="Reminder Notification Status";
+943     yaxis label="Number of Patients";
+944  run;
+
+NOTE: PROCEDURE SGPLOT used (Total process time):
+      real time           0.16 seconds
+      cpu time            0.06 seconds
+
+NOTE: There were 4 observations read from the data set WORK.FREQDATA2.
+
+945
+946
+947  /*************************************************************************/
+948  /* CRUDE LOGISTIC REGRESSION                                            */
+949  /*************************************************************************/
+950
+951  title1 "Crude Logistic Regression: Rural vs Urban Patients";
+952
+953  proc logistic data=final.final descending;
+954     class Rural_Urban (ref='Urban') / param=ref;
+955     model Missed_Screening_Opportunity = Rural_Urban;
+956  run;
+
+NOTE: PROC LOGISTIC is modeling the probability that Missed_Screening_Opportunity='Yes'.
+NOTE: Convergence criterion (GCONV=1E-8) satisfied.
+NOTE: There were 500 observations read from the data set FINAL.FINAL.
+NOTE: PROCEDURE LOGISTIC used (Total process time):
+      real time           0.05 seconds
+      cpu time            0.06 seconds
+
+
+957
+958  title1 "Crude Logistic Regression: Reminder Notification Status";
+959
+960  proc logistic data=final.final descending;
+961     class Reminder_Sent (ref='No') / param=ref;
+962     model Missed_Screening_Opportunity = Reminder_Sent;
+963  run;
+
+NOTE: PROC LOGISTIC is modeling the probability that Missed_Screening_Opportunity='Yes'.
+NOTE: Convergence criterion (GCONV=1E-8) satisfied.
+NOTE: There were 500 observations read from the data set FINAL.FINAL.
+NOTE: PROCEDURE LOGISTIC used (Total process time):
+      real time           0.04 seconds
+      cpu time            0.04 seconds
+
+
+964
+965  title1 "Crude Logistic Regression: Age";
+966
+967  proc logistic data=final.final descending;
+968     model Missed_Screening_Opportunity = Age;
+969  run;
+
+NOTE: PROC LOGISTIC is modeling the probability that Missed_Screening_Opportunity='Yes'.
+NOTE: Convergence criterion (GCONV=1E-8) satisfied.
+NOTE: There were 500 observations read from the data set FINAL.FINAL.
+NOTE: PROCEDURE LOGISTIC used (Total process time):
+      real time           0.04 seconds
+      cpu time            0.03 seconds
+
+
+970
+971
+972  title1 "Crude Logistic Regression: Race/Ethnicity";
+973
+974  proc logistic data=final.final descending;
+975     class Race_Ethnicity (ref='White') / param=ref;
+976     model Missed_Screening_Opportunity = Race_Ethnicity;
+977  run;
+
+NOTE: PROC LOGISTIC is modeling the probability that Missed_Screening_Opportunity='Yes'.
+NOTE: Convergence criterion (GCONV=1E-8) satisfied.
+NOTE: There were 500 observations read from the data set FINAL.FINAL.
+NOTE: PROCEDURE LOGISTIC used (Total process time):
+      real time           0.05 seconds
+      cpu time            0.03 seconds
+
+
+978
+979  /*************************************************************************/
+980  /* ADJUSTED LOGISTIC REGRESSION                                         */
+981  /*************************************************************************/
+982
+983  title1 "Adjusted Logistic Regression: Missed Screening Opportunities";
+984
+985  proc logistic data=final.final;
+986    class
+987          Rural_Urban        (ref='Urban')
+988          Race_Ethnicity    (ref='White')
+989          Reminder_Sent   (ref='No') / param=ref;
+990  model Missed_Screening_Opportunity(event='Yes') =
+991          Rural_Urban
+992          Race_Ethnicity
+993          Age
+994          Reminder_Sent;
+995
+996  run;
+
+NOTE: PROC LOGISTIC is modeling the probability that Missed_Screening_Opportunity='Yes'.
+NOTE: Convergence criterion (GCONV=1E-8) satisfied.
+NOTE: There were 500 observations read from the data set FINAL.FINAL.
+NOTE: PROCEDURE LOGISTIC used (Total process time):
+      real time           0.06 seconds
+      cpu time            0.04 seconds
+
+
+997
+998  /*************************************************************************/
+999  /* PART 3: EHR DATA VALIDITY                                         */
+1000  /*************************************************************************/
+1001
+1002  ods text = "
+1003  The variables in the dataset most likely to be captured in the EHR are age, patient ID, and clinic ID. Conversely, variables such as
+1003! insurance, follow-up completion, and screening completion may be inaccurate or inconsistently documented. Variables not included in
+1003! the dataset that would be important to breast cancer screening would be family history of breast cancer and previous mammogram
+1003! appointments. When external healthcare encounters or follow-up information are missing, this can introduce bias by incorrectly
+1003! marking patients as missing screenings when they received care from outside facilities. As a result, healthcare organizations cannot
+1003! accurately represent the discrepancies among certain population populations.
+1004  Inaccurate or inadequate EHR data can greatly affect an organization's quality report and patient safety. When prior mammograms are
+1004! missing, healthcare providers cannot compare imaging results from prior appointments, heightened patient anxiety, increased callback
+1004! rates, and increased healthcare costs for unnecessary, repeat imaging. In the Harvard case study, MacCready (2025) showcases the
+1004! consequences of inadequate EHR information by using the example of a patient who experienced an 18-month delay of a breast cancer
+1004! diagnosis due to a reporting error. This case in particular highlights how imperative it is to routinely evaluate EHR automations and
+1004!  validate EHR information. Overall, these findings highlight the potential disparities in breast cancer screening, however, the
+1004! validity is dependent on the inaccurate or incomplete EHR data. Additional testing and validation must be completed in order to truly
+1004!  determine whether these disparities are reflective of the actual gaps among the population.
+1005
+1006  ";
+1007
+1008  /*************************************************************************/
+1009  /* PART 4: EXECUTIVE RECOMMENDATION                                  */
+1010  /*************************************************************************/
+1011
+1012  ods text = "
+1013  Include the following topics in the brief:
+1014  1.      Summary of Findings
+1015  Statement of the problem: The organization's quality reports indicate that breast cancer screening rates are below target and are
+1015! inconsistent among patient populations. There are several barriers to breast cancer screening in rural communities, including limited
+1015!  access to healthcare facilities and extended travel time (Sprague et al., 2021). The Harvard case study also demonstrated how
+1015! inaccurate EHR information can lead to possible patient harm (MacCready, 2025). With these findings in mind, our team was brought on
+1015! to evaluate breast cancer screening rates and identify the barriers among both rural and urban patients to recommend strategies for
+1015! improvement.
+1016  Primary research question: What factors are associated with missed breast cancer screening opportunities, and do differences occur
+1016! amongst rural and urban patients who differ between age, race/ethnicity, or reminder notification status?
+1017  Major findings from analysis: Out of 500 patients, 23.6% were documented to have missed screening opportunities. Between rural and
+1017! urban patients, rural patients had higher missed screening opportunities at 29.4% than urban patients at 20.6%. Based on our adjusted
+1017!  logistic regression, rural patients are 64% more likely to experience missed screening opportunities. Variables such as reminder
+1017! notification status, age, and race/ethnicity were not statistically relevant.
+1018  Major limitations of the available EHR-derived data and how those limitations may affect interpretation of the findings: Incomplete
+1018! follow-up data, missing external records from prior screenings, and inaccurate EHR data can affect the validity of these findings.
+1019
+1020   2. Recommended Interventions
+1021  Intervention
+1022  Evidence Supporting Recommendation
+1023  Expected Benefit
+1024  Patient navigation programs
+1025   Implementation would minimize travel time and allow seamless scheduling (Sprague et al., 2021)
+1026  Improved follow-up and screening rates
+1027  Mobile imaging and treatment services
+1028  Identifying rural healthcare barriers such as travel distance and limited facilities would improve patient care (Sprague et al.,
+1028! 2021)
+NOTE: The quoted string currently being processed has become more than 2000 characters long.  You might have unbalanced quotation marks.
+1029  Improved screening rates and patient accessibility
+1030  Health Information Exchange (HIE) improvement
+1031  Allowing seamless integration of EHR from outside facilities would allow providers to see the full scope of patient history
+1032  More reliable measurements and data accuracy
+1033
+1034
+1035
+1036
+1037
+1038  3.      Data Infrastructure Recommendations
+1039  Two improvements I would implement to improve organizational decision-making are creating a dashboard for tracking patient follow-ups
+1039!  and reminders and improving interoperability with external facilities. By creating a dashboard to track patient follow ups, the
+1039! organization accurately identifies patients who require additional outreach as well as monitor the gaps among patient populations.
+1039! The organization should focus on improving interoperability with external facilities because it would improve data completion, allow
+1039! for more accurate patient records, and avoid unnecessary retesting and healthcare costs.
+1040  4.      Measuring Success
+1041  Metric
+1042  Why It Matters
+1043  Desired Direction
+1044  Completion rate gap between rural and urban patients
+1045  Accurately measure if interventions have been successful within both populations.
+1046  Decrease
+1047  Missed screening opportunity rate
+1048  Measures the direct outcome of our analysis.
+1049  Decrease
+1050  External EHR record integration percentage
+1051  Reflects successful interoperability and successful integration, as well as improved data accuracy.
+1052  Increase
+1053
+1054
+1055  5.      Final Recommendation
+1056  Based on our analysis and findings, we recommend leadership to invest resources in addressing the disparities among breast cancer
+1056! screening rates, specifically within the rural population, by focusing on improving EHR data quality and focusing on screening
+1056! accessibility. The adjusted logistic regression model showed that rural patients are 64% more likely to experience missed screening
+1056! opportunities than urban patients after accounting for age, race/ethnicity, and reminder notification status. This supports a finding
+1056!  that Sprague et al. (2021) discussed, highlighting the geographic barrier rural patients experience and interventions such as mobile
+1056!  mammography services would be greatly beneficial to this population. In addition, the Harvard case study demonstrated how pivotal
+1056! EHR data accuracy is and how it directly affects patient safety. By investing interoperability and data accuracy, this can improve
+1056! patient safety and the organization's quality reporting. We advise leadership to monitor the recommended interventions over time to
+1056! track effectiveness, as well as identifying new opportunities to continue improvement within the organization.
+1057
+1058  ";
+1059
+1060  /*************************************************************************/
+1061  /* PART 5: AI EVALUATION                                                 */
+1062  /*************************************************************************/
+1063
+1064  ods text = "
+1065  The AI Platform selected was CoPilot. The choice to use CoPilot was because it is the AI platform we found useful during the semester
+1065!  for past assignments. The output provided by Copilot was well structured and concise. The output highlighted the most important
+1065! statistical findings from the analysis, including the rate of missed breast cancer screenings among rural and urban patients. Also,
+1065! Copilot organized the information into sections making it easier for the intended audience to review.No inaccuracies were
+1065! identified,the information received reflected those found in the analysis of that data and corresponded with the information obtained
+1065!  from the Harvard article. Overall the output was appropriate for the audience of the Chief Quality; it provided an analysis of the
+1065! findings, including the statistical data for a clear and better understanding, and provided recommendations based on the results with
+1065!  reasoning.
+1066
+1067  ";
+1068  /*************************************************************************/
+1069  /* CLOSE ODS                                                            */
+1070  /*************************************************************************/
+1071
+1072  ods html close;
