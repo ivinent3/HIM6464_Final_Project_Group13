@@ -3,7 +3,7 @@
 ### HIM6464C | Final Project
 
 ## Team Members
-Iphanise Vincent
+Iphanise Vincent,
 Patrina Thomas 
 
 ## Research Question:
