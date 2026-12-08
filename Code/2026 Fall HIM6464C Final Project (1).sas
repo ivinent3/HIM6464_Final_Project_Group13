@@ -109,7 +109,7 @@ run;
 /* GRAPH 1                                                              */
 /*************************************************************************/
 
-title1 "Figure 1. Missed Screening Opportunities by Geographic Location";
+TITLE "Figure 1. Missed Screening Opportunities by Geographic Location";
 
 proc sgplot data=final.final;
    vbar Rural_Urban / group=Missed_Screening_Opportunity groupdisplay=cluster;
@@ -121,7 +121,7 @@ run;
 /*************************************************************************/
 
 
-title2 "Figure 2. Missed Screening Opportunities by Reminder Notification Status";
+TITLE "Figure 2. Missed Screening Opportunities by Reminder Notification Status";
 
 proc freq data=final.final noprint;
    tables Reminder_Sent*Missed_Screening_Opportunity / out=freqdata2;
@@ -265,4 +265,3 @@ The AI Platform selected was CoPilot. The choice to use CoPilot was because it i
 /*************************************************************************/
 
 ods html close;
-
